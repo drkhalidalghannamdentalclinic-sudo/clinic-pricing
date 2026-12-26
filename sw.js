@@ -1,12 +1,12 @@
 // Offline support for the clinic pricing app.
 // Bump VERSION whenever index.html changes so phones and PCs pick up the update.
-const VERSION = 'clinic-pricing-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest',
+const VERSION = 'clinic-pricing-v3';
+const SHELL = ['./', './index.html', './app.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('clinic-pricing-') && k !== VERSION).map(k => caches.delete(k))))
